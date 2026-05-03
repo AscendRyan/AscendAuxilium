@@ -283,3 +283,11 @@ We welcome contributions! Please see our contributing guidelines:
 
 ## License
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details
+
+## 📝 Lean Six Sigma Yellow Belt Practice Exam
+
+A standalone timed practice exam tool is included at:
+
+- `lean-six-sigma-yellow-belt-practice-exam.html`
+
+Open this file in a browser to generate randomized 10/20/30 question exams with configurable timers and automatic scoring/review.

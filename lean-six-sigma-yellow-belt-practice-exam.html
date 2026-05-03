@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lean Six Sigma Yellow Belt Timed Practice Exam</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f5f7fb; color:#1f2937; }
+    .container { max-width: 900px; margin: 30px auto; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,.08); padding: 24px; }
+    h1 { margin-top: 0; }
+    .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+    button { background:#2563eb; color:white; border:none; border-radius:8px; padding:10px 14px; cursor:pointer; }
+    button.secondary { background:#4b5563; }
+    button:disabled { opacity:.6; cursor:not-allowed; }
+    .timer { font-weight:700; font-size:1.15rem; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; }
+    .question { margin:18px 0; padding:16px; border:1px solid #e5e7eb; border-radius:10px; }
+    .options label { display:block; margin:8px 0; padding:8px; border-radius:8px; }
+    .options label:hover { background:#f9fafb; }
+    .muted { color:#6b7280; }
+    .hidden { display:none; }
+    .pill { padding:4px 10px; border-radius:999px; font-size:.85rem; }
+    .pass { background:#dcfce7; color:#166534; }
+    .fail { background:#fee2e2; color:#991b1b; }
+    .review { margin-top:20px; }
+    .correct { color:#166534; }
+    .incorrect { color:#991b1b; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Lean Six Sigma Yellow Belt Timed Practice Exam</h1>
+    <p class="muted">Generate randomized multiple-choice practice exams focused on core Yellow Belt concepts.</p>
+
+    <div id="setup">
+      <div class="row">
+        <label>Questions:
+          <select id="numQuestions">
+            <option>10</option>
+            <option selected>20</option>
+            <option>30</option>
+          </select>
+        </label>
+        <label>Time Limit (minutes):
+          <select id="minutes">
+            <option>15</option>
+            <option selected>30</option>
+            <option>45</option>
+            <option>60</option>
+          </select>
+        </label>
+        <button id="startBtn">Start Timed Exam</button>
+      </div>
+    </div>
+
+    <div id="exam" class="hidden">
+      <div class="row" style="justify-content:space-between; margin-bottom: 8px;">
+        <div class="timer" id="timer">Time left: 00:00</div>
+        <button class="secondary" id="submitBtn">Submit Exam</button>
+      </div>
+      <form id="examForm"></form>
+    </div>
+
+    <div id="results" class="hidden"></div>
+  </div>
+
+<script>
+const questionBank = [
+  { q:"What does DMAIC stand for?", a:["Define, Measure, Analyze, Improve, Control","Design, Monitor, Assess, Implement, Close","Define, Model, Automate, Integrate, Control","Document, Measure, Assess, Improve, Confirm"], c:0 },
+  { q:"In Lean, what is considered waste?", a:["Activities that add customer value","Any process step required by law","Activities consuming resources without adding value","Employee training"], c:2 },
+  { q:"Which tool is used to prioritize causes by frequency?", a:["Fishbone diagram","Pareto chart","Control chart","SIPOC"], c:1 },
+  { q:"A Yellow Belt is primarily expected to:", a:["Lead enterprise strategy","Support improvement projects","Approve all capital budgets","Develop new accounting standards"], c:1 },
+  { q:"What is takt time based on?", a:["Available time and customer demand","Defect rate and rework hours","Machine uptime only","Inventory turnover"], c:0 },
+  { q:"The '5 Whys' technique is mainly used for:", a:["Risk ranking","Root cause analysis","Scheduling","Budget forecasting"], c:1 },
+  { q:"What is the goal of a control plan?", a:["Increase variation","Sustain process improvements","Add process steps","Replace SOPs"], c:1 },
+  { q:"Which is a common Lean metric?", a:["Lead time","Share price","Tax liability","Patent count"], c:0 },
+  { q:"What does CTQ stand for?", a:["Critical to Quality","Control to Queue","Cycle Time Quantity","Critical Test Quotient"], c:0 },
+  { q:"Which is NOT one of the 8 wastes (DOWNTIME)?", a:["Overproduction","Waiting","Innovation","Defects"], c:2 },
+  { q:"SIPOC is most useful during which DMAIC phase?", a:["Define","Improve","Control","Analyze"], c:0 },
+  { q:"What does a histogram display?", a:["Cause-effect relationships","Distribution of data","Project timeline","Team roles"], c:1 },
+  { q:"Standard work primarily helps with:", a:["Increasing process variation","Consistency and repeatability","Reducing documentation","Avoiding measurement"], c:1 },
+  { q:"What is a Kaizen event?", a:["Annual financial review","Focused short-term improvement workshop","Compliance audit","Software deployment"], c:1 },
+  { q:"Process capability compares:", a:["Employee performance vs target","Specification limits vs process variation","Revenue vs expenses","Demand vs supply"], c:1 },
+  { q:"A control chart helps identify:", a:["Normal variation vs special-cause variation","Customer segmentation","Budget variance","Training needs"], c:0 },
+  { q:"Poka-yoke means:", a:["Error-proofing","Value stream mapping","Cycle counting","Visual scheduling"], c:0 },
+  { q:"What is the first step in 5S?", a:["Set in order","Sort","Shine","Sustain"], c:1 },
+  { q:"Voice of the Customer (VOC) is used to define:", a:["CTQs","Depreciation","Payroll policy","Server architecture"], c:0 },
+  { q:"Which chart is best for tracking defects over time?", a:["Run chart","Fishbone diagram","SIPOC","Affinity diagram"], c:0 },
+  { q:"What is throughput?", a:["Amount of output per unit time","Time spent in meetings","Number of meetings","Inventory on hand"], c:0 },
+  { q:"What does 'value stream mapping' visualize?", a:["Only customer complaints","Material and information flow","Executive hierarchy","Coding standards"], c:1 },
+  { q:"In DMAIC, solutions are piloted in:", a:["Define","Measure","Improve","Control"], c:2 },
+  { q:"A process with many handoffs is likely to have:", a:["Less delay","More opportunities for defects/delay","No variation","Lower complexity"], c:1 },
+  { q:"Which is a leading indicator?", a:["On-time delivery forecast","Quarter-end defect total","Last month's scrap rate","Annual returns report"], c:0 },
+  { q:"What is the purpose of a project charter?", a:["Define scope, goals, and roles","Document payroll","Replace SOP","Approve all vendor contracts"], c:0 },
+  { q:"Visual management is intended to:", a:["Hide process issues","Make status/issues obvious","Increase paperwork","Delay decisions"], c:1 },
+  { q:"Cycle time is:", a:["Time to complete one unit/process cycle","Total yearly output","Available production days","Time between audits"], c:0 },
+  { q:"Which action best supports sustainment?", a:["One-time training only","Regular audits and KPI review","Stop measuring performance","Remove standard work"], c:1 },
+  { q:"A Pareto principle commonly refers to:", a:["50/50 rule","80/20 relationship","90/10 law","70/30 assumption"], c:1 }
+];
+
+let timerId = null, remaining = 0, selectedExam = [];
+const setup = document.getElementById('setup');
+const exam = document.getElementById('exam');
+const results = document.getElementById('results');
+const form = document.getElementById('examForm');
+const timerEl = document.getElementById('timer');
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-0.5); }
+function fmt(seconds){ const m = String(Math.floor(seconds/60)).padStart(2,'0'); const s = String(seconds%60).padStart(2,'0'); return `${m}:${s}`; }
+
+function startExam(){
+  const n = Number(document.getElementById('numQuestions').value);
+  const mins = Number(document.getElementById('minutes').value);
+  selectedExam = shuffle(questionBank).slice(0, n);
+  remaining = mins * 60;
+  results.classList.add('hidden');
+  form.innerHTML = '';
+
+  selectedExam.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'question';
+    div.innerHTML = `<strong>Q${i+1}. ${item.q}</strong><div class="options">` +
+      item.a.map((opt, idx) => `<label><input type="radio" name="q${i}" value="${idx}"> ${opt}</label>`).join('') +
+      `</div>`;
+    form.appendChild(div);
+  });
+
+  setup.classList.add('hidden');
+  exam.classList.remove('hidden');
+
+  updateTimer();
+  timerId = setInterval(() => {
+    remaining--;
+    updateTimer();
+    if (remaining <= 0) {
+      clearInterval(timerId);
+      submitExam(true);
+    }
+  }, 1000);
+}
+
+function updateTimer(){ timerEl.textContent = `Time left: ${fmt(Math.max(0, remaining))}`; }
+
+function submitExam(auto=false){
+  if (timerId) clearInterval(timerId);
+  let score = 0;
+  const review = [];
+
+  selectedExam.forEach((item, i) => {
+    const checked = form.querySelector(`input[name="q${i}"]:checked`);
+    const chosen = checked ? Number(checked.value) : null;
+    const isCorrect = chosen === item.c;
+    if (isCorrect) score++;
+    review.push({i, chosen, isCorrect, correct: item.c, q:item.q, a:item.a});
+  });
+
+  const pct = Math.round((score / selectedExam.length) * 100);
+  const passed = pct >= 70;
+
+  results.innerHTML = `
+    <h2>Results</h2>
+    <p>${auto ? '<strong>Time expired.</strong> ' : ''}You scored <strong>${score}/${selectedExam.length}</strong> (${pct}%).
+      <span class="pill ${passed ? 'pass' : 'fail'}">${passed ? 'PASS' : 'REVIEW'}</span>
+    </p>
+    <p class="muted">Suggested Yellow Belt readiness threshold: 70%+.</p>
+    <div class="review">
+      ${review.map(r => `<div class="question"><strong>Q${r.i+1}. ${r.q}</strong><br>
+        <span class="${r.isCorrect ? 'correct':'incorrect'}">Your answer: ${r.chosen===null ? 'No answer' : r.a[r.chosen]}</span><br>
+        <span class="correct">Correct answer: ${r.a[r.correct]}</span>
+      </div>`).join('')}
+    </div>
+    <div class="row"><button id="restartBtn">Create New Timed Exam</button></div>
+  `;
+
+  exam.classList.add('hidden');
+  results.classList.remove('hidden');
+  document.getElementById('restartBtn').onclick = () => {
+    setup.classList.remove('hidden');
+    results.classList.add('hidden');
+  };
+}
+
+document.getElementById('startBtn').onclick = startExam;
+document.getElementById('submitBtn').onclick = () => submitExam(false);
+</script>
+</body>
+</html>
